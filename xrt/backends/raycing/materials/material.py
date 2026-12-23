@@ -112,6 +112,7 @@ class Material(object):
             imaginary parts of the complex refractive index
             c) filename for an \*.xls or CSV table containig same columns as
             a numpy array in b).
+            The imaginary part must be positive for absorbing media.
 
 
         """
@@ -433,7 +434,7 @@ class Material(object):
 
         .. math::
 
-            n = 1 - \frac{r_0\lambda^2 N_A \rho}{2\pi M}\sum_i{x_i f_i(0)}
+            n = 1 - \frac{r_0\lambda^2 N_A \rho}{2\pi M}\sum_i{x_i f_i^*(0)}
 
         where :math:`r_0` is the classical electron radius, :math:`\lambda` is
         the wavelength, :math:`N_A` is Avogadro’s number, :math:`\rho` is the
@@ -441,6 +442,12 @@ class Material(object):
         concentrations (coefficients in the chemical formula) and
         :math:`f_i(0)` are the complex atomic scattering factor for the forward
         scattering.
+
+        With :math:`f = f_1 + if_2`, the complex conjugate gives
+        :math:`n = 1 - \delta + i\beta` with :math:`\beta \ge 0` in absorbing
+        media. This corresponds to the time dependence
+        :math:`e^{-i\omega t}`, as used in wave propagation, sources, crystals
+        and multilayers.
         """
         E = np.asarray(E)
 
@@ -471,7 +478,7 @@ class Material(object):
         for elem, xi in zip(self.elements, self.quantities):
             xf += (elem.Z + elem.get_f1f2(E)) * xi
         return 1 - 1e-24 * AVOGADRO * R0 / PI2 * (CH/E)**2 * self.rho * \
-            xf / self.mass  # 1e-24 = A^3/cm^3
+            np.conjugate(xf) / self.mass  # 1e-24 = A^3/cm^3
 
     def get_absorption_coefficient(self, E):  # mu0
         r"""

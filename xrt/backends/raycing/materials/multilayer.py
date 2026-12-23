@@ -414,9 +414,9 @@ class Multilayer(object):
         """
 
         k = E / CHBAR
-        nt = self.tLayer.get_refractive_index(E).conjugate() if self.tLayer else 1.  # analysis:ignore
-        nb = self.bLayer.get_refractive_index(E).conjugate() if self.bLayer else 1.  # analysis:ignore
-        ns = self.substrate.get_refractive_index(E).conjugate() if self.substrate else 1.  # analysis:ignore
+        nt = self.tLayer.get_refractive_index(E) if self.tLayer else 1.
+        nb = self.bLayer.get_refractive_index(E) if self.bLayer else 1.
+        ns = self.substrate.get_refractive_index(E) if self.substrate else 1.
 
         Q = 2 * k * abs(beamInDotNormal)
         Q2 = Q**2
@@ -573,10 +573,6 @@ class Multilayer(object):
                     nNan, nInf, precision, hint), 'RED')
 
         if 'refl' in self.geom:
-            # n.real (i.e. delta) may be > 0, which is a problem of tabulation
-            nn = nt[0] if isinstance(nt, np.ndarray) else nt
-            if (nn - 1) > 0:  # e.g. for n[Sc][Henke] at 398eV
-                return ri_s.conjugate(), ri_p.conjugate()
             return ri_s, ri_p
         elif 'tran' in self.geom:
             return ti_s, ti_p
